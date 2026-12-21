@@ -85,7 +85,9 @@ for (const id of dipilih) {
   fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify(pkg, null, 2) + '\n')
 
   console.log(`\n== Pack Windows ${app.id} ==`)
-  execFileSync(path.join(ROOT, 'node_modules', '.bin', 'electron-builder'), ['--win', 'portable', '--x64'], {
+  // Jalankan CLI lewat node, bukan shim .bin (shim .cmd tidak bisa di-spawn di Windows).
+  const cli = path.join(ROOT, 'node_modules', 'electron-builder', 'out', 'cli', 'cli.js')
+  execFileSync(process.execPath, [cli, '--win', 'portable', '--x64'], {
     cwd: dir,
     stdio: 'inherit',
   })
