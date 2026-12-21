@@ -1,6 +1,10 @@
 // Selatan Tech Desktop: thin Electron shell yang membuka aplikasi web resmi.
 // Source: https://github.com/Mizyal13/ststore-desktop (MIT)
 const path = require('node:path')
+const fs = require('node:fs')
+const fsp = require('node:fs/promises')
+const { Readable } = require('node:stream')
+const { pipeline } = require('node:stream/promises')
 const { app, BrowserWindow, ipcMain, shell } = require('electron')
 
 const CFG = require('./app-config.json')
@@ -69,10 +73,22 @@ ipcMain.handle('app:open-app', async (_e, id) => {
   return false
 })
 
+// Unduh .exe aplikasi dari situs resmi lalu langsung jalankan (install -> buka).
 ipcMain.handle('app:install-desktop', async (_e, id) => {
   if (!registerFile(id)) return { ok: false, message: 'Id aplikasi tidak sah' }
-  await shell.openExternal(`${SITE}/app/${id}?desktop=1`)
-  return { ok: false, message: 'Halaman unduhan dibuka di browser.' }
+  const folder = path.join(app.getPath('downloads'), 'STstore Desktop')
+  const dest = path.join(folder, `${id}.exe`)
+  try {
+    await fsp.mkdir(folder, { recursive: true })
+    const res = await fetch(`${SITE}/windows/${id}.exe`, { redirect: 'follow' })
+    if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`)
+    await pipeline(Readable.fromWeb(res.body), fs.createWriteStream(dest))
+    const err = await shell.openPath(dest)
+    if (err) return { ok: true, path: dest, message: 'Berkas tersimpan, tapi gagal dibuka: ' + err }
+    return { ok: true, path: dest }
+  } catch (e) {
+    return { ok: false, message: 'Gagal mengunduh: ' + (e && e.message ? e.message : e) }
+  }
 })
 
 // Callback OIDC dari browser sistem memakai custom scheme (mis. stgulir://gulir/apps/gulir/oidc-callback).
