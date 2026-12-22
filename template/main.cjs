@@ -12,7 +12,7 @@ const SITE = 'https://store.selatantech.com'
 
 function hostDiizinkan(url) {
   try {
-    return /^https:\/\/(?:store|id|obrol|office|mail)\.selatantech\.com\//.test(new URL(url).href)
+    return /^https:\/\/(?:store|id|obrol|office|mail|build)\.selatantech\.com\//.test(new URL(url).href)
   } catch {
     return false
   }

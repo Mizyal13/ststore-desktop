@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: [gulir, rana, utas, hadir, lapak, stmail, stbrowser, obrol, ststore, office]
+        app: [gulir, rana, utas, hadir, lapak, stmail, stbrowser, obrol, ststore, office, lpstudio]
     env:
       SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
       SIGNPATH_ORGANIZATION_ID: ${{ vars.SIGNPATH_ORGANIZATION_ID }}

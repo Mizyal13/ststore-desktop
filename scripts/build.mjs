@@ -27,6 +27,7 @@ const DAFTAR = [
   { id: 'obrol', name: 'Obrol' },
   { id: 'ststore', name: 'STstore Desktop', basePath: '/apps/ststore/' },
   { id: 'office', name: 'Selatan Office 3D', basePath: '/', url: 'https://office.selatantech.com/office' },
+  { id: 'lpstudio', name: 'LP Studio', basePath: '/', url: 'https://build.selatantech.com/' },
 ].map((a) => ({ ...a, basePath: a.basePath || `/apps/${a.id}/`, scheme: a.scheme || `st${a.id}` }))
 
 const dipilih = minta.length ? minta : DAFTAR.map((a) => a.id)
